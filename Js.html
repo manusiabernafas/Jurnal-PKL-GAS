@@ -1,0 +1,55 @@
+<script>
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rpc(fn) {
+    var a = [].slice.call(arguments, 1);
+    return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { no(e && e.message ? e : new Error(String(e))); }); r[fn].apply(r, a); });
+  }
+  var tTimer;
+  function toast(m, err) { var t = $('#toast'); t.textContent = String(m).replace(/^Error:\s*/, ''); t.className = 'on' + (err ? ' err' : ''); clearTimeout(tTimer); tTimer = setTimeout(function () { t.className = ''; }, 3800); }
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  function tglPendek(s) { if (!s) return '-'; var p = s.slice(0, 10).split('-'); return +p[2] + ' ' + BULAN[+p[1] - 1].slice(0, 3) + (s.length > 10 ? ', ' + s.slice(11, 16) : ''); }
+  function tglPanjang(s) { if (!s) return '-'; var p = s.slice(0, 10).split('-'); return +p[2] + ' ' + BULAN[+p[1] - 1] + ' ' + p[0]; }
+  function namaHari(s) { return s ? HARI[new Date(s.slice(0, 10) + 'T12:00:00+07:00').getDay()] : ''; }
+  function waLink(no, teks) { return 'https://wa.me/' + String(no).replace(/\D/g, '') + '?text=' + encodeURIComponent(teks || ''); }
+  function salin(teks, pesan) {
+    if (navigator.clipboard) navigator.clipboard.writeText(teks).then(function () { toast(pesan || 'Disalin.'); }, function () { prompt('Salin:', teks); });
+    else prompt('Salin:', teks);
+  }
+
+  // Ikon garis (gaya Lucide)
+  function svg(p, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
+  var IKONS = {
+    helm: '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2 18h20a1 1 0 0 1 0 3H2a1 1 0 0 1 0-3Z"/><path d="M10 7a2 2 0 0 1 4 0v8M8 15V9a4 4 0 0 1 .6-2.1M16 15V9a4 4 0 0 0-.6-2.1"/>',
+    pabrik: '<path d="M2 20h20V9l-6 4V9l-6 4V4H2z"/><path d="M6 20v-4M11 20v-4M16 20v-4"/>',
+    buku: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
+    cek2: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    guru: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    grafik: '<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>',
+    cari: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    plus: '<path d="M5 12h14M12 5v14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', cek: '<path d="M20 6 9 17l-5-5"/>',
+    kiri: '<path d="m15 18-6-6 6-6"/>', kanan: '<path d="m9 18 6-6-6-6"/>',
+    jam: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    kalender: '<rect width="18" height="18" x="3" y="4" rx="1"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 11.5c.5 1.5 2 3 3.5 3.5l1.2-1.2 2 .8v1.6c-3.6.4-7.5-3.4-7.1-7.1H10l.8 2Z"/>',
+    cetak: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+    unduh: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    kunci: '<rect width="18" height="11" x="3" y="11" rx="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    keluar: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    edit: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5Z"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    peringatan: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+    piagam: '<circle cx="12" cy="8" r="6"/><path d="M15.48 13.37 17 22l-5-3-5 3 1.52-8.63"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    atur: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  };
+  function IK(n, cls) { return svg(IKONS[n] || IKONS.info, cls); }
+
+  var WARNA_STATUS = { Diverifikasi: 'hijau', Menunggu: 'kuning', Revisi: 'merah' };
+  function tagStatus(s) { return '<span class="tag ' + (WARNA_STATUS[s] || 'abu') + '">' + esc(s) + '</span>'; }
+  var WARNA_HADIR = { Hadir: 'hijau', Izin: 'biru', Sakit: 'oranye', Alfa: 'merah' };
+  function tagHadir(h) { return '<span class="tag ' + (WARNA_HADIR[h] || 'abu') + '">' + esc(h) + '</span>'; }
+</script>

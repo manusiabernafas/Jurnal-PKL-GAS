@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login .art { background: var(--hitam2); }
+    .bars .b .btot { border: 1.5px solid var(--hitam); }
+    .sert { font-family: "Times New Roman", Georgia, serif; color: #000; background: #fff; padding: 12px; font-size: 15px; line-height: 1.6; }
+    .sert .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px; }
+    .sert .kop h2 { font-family: "Times New Roman", serif; font-size: 19px; font-weight: 700; text-transform: uppercase; }
+    .sert .kop div { font-size: 13px; }
+    .sert h3 { font-family: "Times New Roman", serif; text-align: center; font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 4px; }
+    .sert .no { text-align: center; font-size: 13.5px; margin-bottom: 14px; }
+    .sert table.isi { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-bottom: 12px; }
+    .sert table.isi td { padding: 3px 6px; vertical-align: top; }
+    .sert table.nil { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 14px; }
+    .sert table.nil th, .sert table.nil td { border: 1px solid #000; padding: 6px 8px; }
+    .sert table.nil th { background: #eee; text-align: left; }
+    .sert .ttd { display: flex; justify-content: space-between; margin-top: 24px; gap: 20px; }
+    .sert .ttd div { text-align: center; flex: 1; }
+    .sert .ttd .nm { margin-top: 60px; font-weight: 700; text-decoration: underline; }
+    @media (max-width: 720px) { .sert .ttd { flex-direction: column; gap: 30px; } }
+  </style>
+</head>
+<body>
+  <section class="login" id="vLogin">
+    <div class="art">
+      <span class="hazard hz a"></span>
+      <div><span class="tag kuning">Pokja PKL</span>
+        <h1 style="margin:16px 0">Pantau <em>semua siswa</em> dari satu layar.</h1>
+        <p>Penempatan DUDI dengan kuota, rekap kehadiran, jurnal yang menunggu verifikasi, nilai akhir, dan rekap nilai PKL siap cetak.</p></div>
+      <span class="hazard hz b"></span>
+    </div>
+    <div class="frm">
+      <form id="fLogin">
+        <h2>Masuk pokja PKL</h2>
+        <label class="field"><span>Password</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn hitam blok" id="btnLogin">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="vApp" hidden>
+    <div class="pnl-top">
+      <div class="wrap">
+        <div class="brand"><span class="lg" id="ikBrand"></span><div style="min-width:0"><b id="tbNama">-</b><small>Pokja PKL</small></div></div>
+        <nav class="tabs" id="tabs">
+          <button data-t="dasbor" class="on">Dasbor</button><button data-t="siswa">Peserta</button>
+          <button data-t="dudi">DUDI &amp; pembimbing</button><button data-t="nilai">Nilai &amp; sertifikat</button>
+        </nav>
+        <button class="btn sm out" id="btnOut">Keluar</button>
+      </div>
+    </div>
+    <div class="hazard tipis"></div>
+    <main class="pnl-main"><div class="wrap">
+      <div data-v="dasbor">
+        <div class="pnl-h"><div><h1>Monitoring PKL</h1><span class="sub" id="subTgl"></span></div>
+          <div class="filt"><button class="btn sm putih" id="btnCsv">Unduh CSV jurnal</button></div></div>
+        <div class="stats" id="stats"></div>
+        <div class="grid g21">
+          <div class="kartu">
+            <div class="kp"><div><h2>Jurnal 14 hari kerja terakhir</h2><span class="kecil dim">Hijau = sudah diverifikasi pembimbing</span></div></div>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div class="kartu"><div class="kp"><h2>Beban pembimbing</h2></div><div class="lst" id="bebanBimb"></div></div>
+        </div>
+        <div class="kartu" style="margin-top:16px">
+          <div class="kp"><h2>Kehadiran per DUDI</h2><span class="kecil dim">Rata-rata kehadiran siswa di tiap tempat PKL</span></div>
+          <div class="tabel-w"><table class="t" id="tDudiRekap"></table></div>
+        </div>
+      </div>
+
+      <div data-v="siswa" hidden>
+        <div class="pnl-h"><div><h1>Peserta PKL</h1><span class="sub">Penempatan DUDI, pembimbing, kehadiran, dan jurnal.</span></div>
+          <div class="filt"><input class="input" id="qSiswa" placeholder="Cari nama / NIS / kelas" style="min-width:200px"><button class="btn sm" id="btnSiswaBaru">Tambah peserta</button></div></div>
+        <div class="kartu"><div class="tabel-w"><table class="t" id="tSiswa"></table></div></div>
+      </div>
+
+      <div data-v="dudi" hidden>
+        <div class="pnl-h"><div><h1>DUDI &amp; pembimbing</h1><span class="sub">Kuota tempat PKL dan akun pembimbing sekolah / industri.</span></div></div>
+        <div class="grid g2">
+          <div class="kartu">
+            <div class="kp"><h2>Tempat PKL (DUDI)</h2><button class="btn xs" id="btnDudiBaru">Tambah</button></div>
+            <div class="tabel-w"><table class="t" id="tDudi"></table></div>
+          </div>
+          <div class="kartu">
+            <div class="kp"><h2>Pembimbing</h2><button class="btn xs" id="btnBimbBaru">Tambah</button></div>
+            <div class="tabel-w"><table class="t" id="tBimb"></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-v="nilai" hidden>
+        <div class="pnl-h"><div><h1>Nilai &amp; rekap PKL</h1><span class="sub" id="subNilai"></span></div>
+          <div class="filt"><input class="input" id="qNilai" placeholder="Cari nama / kelas" style="min-width:200px"></div></div>
+        <div class="kartu"><div class="tabel-w"><table class="t" id="tNilai"></table></div></div>
+      </div>
+    </div></main>
+  </div>
+
+  <dialog id="dForm"><div class="dh"><h3 id="dfJudul">Form</h3><button class="ibtn" data-tutup aria-label="Tutup"></button></div><div class="db" id="dfBody"></div></dialog>
+  <dialog id="dSert"><div class="dh"><h3>Rekap nilai PKL</h3><div style="display:flex;gap:8px"><button class="btn sm" id="btnCetak">Cetak</button><button class="ibtn" data-tutup aria-label="Tutup"></button></div></div><div class="db" id="sertBody"></div></dialog>
+  <div id="toast"></div>
+
+  <?!= include('Js'); ?>
+  <script>
+    var URL_APP = "<?= urlApp ?>", TOKEN = '', D = null;
+    try { TOKEN = sessionStorage.getItem('pkl_admin') || ''; } catch (e) {}
+    $('#ikBrand').innerHTML = IK('pabrik');
+    $$('[data-tutup]').forEach(function (b) { b.innerHTML = IK('x'); b.onclick = function () { b.closest('dialog').close(); }; });
+    $$('dialog').forEach(function (d) { d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); });
+
+    function simpanToken(t) { TOKEN = t; try { if (t) sessionStorage.setItem('pkl_admin', t); else sessionStorage.removeItem('pkl_admin'); } catch (e) {} }
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { simpanToken(''); $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', f.password.value).then(function (t) { simpanToken(t); f.password.value = ''; muat(); })
+        .catch(function (x) { toast(x.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnOut').onclick = function () { simpanToken(''); location.reload(); };
+    if (TOKEN) muat();
+    function pindah(t) { $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); $$('[data-v]').forEach(function (v) { v.hidden = v.dataset.v !== t; }); window.scrollTo(0, 0); }
+    $('#tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) pindah(b.dataset.t); };
+
+    function muat(tab) {
+      return rpc('getAdmin', TOKEN).then(function (d) {
+        D = d; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        document.title = 'Pokja PKL · ' + d.sekolah;
+        $('#tbNama').textContent = d.sekolah;
+        $('#subTgl').textContent = d.program + ' · ' + tglPendek(d.mulai) + ' - ' + tglPendek(d.selesai) + ' · hari kerja ke-' + d.angka.hariKerja + ' dari ' + d.angka.totalHariKerja;
+        $('#subNilai').textContent = d.angka.sudahNilai + ' dari ' + d.angka.siswa + ' siswa sudah dinilai DUDI · nilai minimal ' + d.kkm;
+        dasbor(); siswa(); dudi(); nilai();
+        if (tab) pindah(tab);
+      }).catch(gagal);
+    }
+
+    function dasbor() {
+      var a = D.angka;
+      $('#stats').innerHTML = '<div class="stat hitam"><div class="l">' + IK('user', 'sm') + 'Peserta aktif</div><div class="v">' + a.siswa + '</div><div class="s">' + a.dudi + ' DUDI · ' + a.belumPenempatan + ' belum ditempatkan</div></div>' +
+        '<div class="stat kuning"><div class="l">' + IK('buku', 'sm') + 'Jurnal hari ini</div><div class="v">' + a.jurnalHariIni + '</div><div class="s">dari ' + a.siswa + ' peserta</div></div>' +
+        '<div class="stat' + (a.menunggu > 20 ? ' oranye' : '') + '"><div class="l">' + IK('jam', 'sm') + 'Menunggu verifikasi</div><div class="v">' + a.menunggu + '</div><div class="s">' + a.revisi + ' diminta revisi</div></div>' +
+        '<div class="stat"><div class="l">' + IK('grafik', 'sm') + 'Rata kehadiran</div><div class="v">' + a.rataHadir + '%</div><div class="s">' + a.sudahNilai + ' siswa sudah dinilai</div></div>';
+      var mx = Math.max.apply(null, D.perHari.map(function (x) { return x.jurnal; }).concat([1]));
+      $('#bars').innerHTML = D.perHari.map(function (x) {
+        return '<div class="b" title="' + esc(tglPendek(x.tanggal)) + ': ' + x.jurnal + ' jurnal, ' + x.verif + ' terverifikasi">' +
+          '<div class="btot" style="height:' + Math.round(x.jurnal / mx * 100) + '%"><i style="height:' + (x.jurnal ? Math.round(x.verif / x.jurnal * 100) : 0) + '%"></i></div>' +
+          '<small>' + (+x.tanggal.slice(8)) + '</small></div>';
+      }).join('');
+      $('#bebanBimb').innerHTML = D.pembimbing.filter(function (b) { return b.aktif; }).sort(function (a2, b2) { return b2.antri - a2.antri; }).slice(0, 8).map(function (b) {
+        return '<div><span><b>' + esc(b.nama) + '</b><br><small class="dim">' + esc(b.jenis) + ' · ' + b.siswa + ' siswa</small></span>' +
+          (b.antri ? '<span class="tag kuning">' + b.antri + ' antre</span>' : '<span class="tag hijau">Beres</span>') + '</div>';
+      }).join('') || '<p class="dim">Belum ada pembimbing.</p>';
+      $('#tDudiRekap').innerHTML = '<tr><th>DUDI</th><th>Bidang</th><th class="kanan">Siswa</th><th class="kanan">Kuota</th><th class="kanan">Rata kehadiran</th></tr>' +
+        D.dudi.filter(function (d) { return d.terisi; }).sort(function (a2, b2) { return a2.hadir - b2.hadir; }).map(function (d) {
+          return '<tr><td class="tebal">' + esc(d.nama) + '</td><td class="kecil dim">' + esc(d.bidang) + '</td><td class="kanan mono">' + d.terisi + '</td><td class="kanan mono">' + d.kuota + '</td>' +
+            '<td class="kanan"><span class="tag ' + (d.hadir >= 90 ? 'hijau' : d.hadir >= 75 ? 'kuning' : 'merah') + '">' + d.hadir + '%</span></td></tr>';
+        }).join('');
+    }
+
+    function siswa() {
+      var q = ($('#qSiswa').value || '').toLowerCase();
+      var L = D.siswa.filter(function (s) { return !q || (s.nama + ' ' + s.nis + ' ' + s.kelas + ' ' + s.dudiNama).toLowerCase().indexOf(q) >= 0; });
+      $('#tSiswa').innerHTML = '<tr><th>Peserta</th><th>DUDI</th><th>Pembimbing</th><th class="kanan">Hadir</th><th class="kanan">Jurnal</th><th>Status jurnal</th><th></th></tr>' + (L.length ? L.map(function (s) {
+        return '<tr><td><b>' + esc(s.nama) + '</b><br><small class="dim mono">' + esc(s.nis) + ' · ' + esc(s.kelas) + '</small></td>' +
+          '<td>' + esc(s.dudiNama) + '</td><td class="kecil">' + esc(s.bs) + '<br><span class="dim">' + esc(s.bi) + '</span></td>' +
+          '<td class="kanan"><span class="tag ' + (s.rekap.persen >= 90 ? 'hijau' : s.rekap.persen >= 75 ? 'kuning' : 'merah') + '">' + s.rekap.persen + '%</span></td>' +
+          '<td class="kanan mono">' + s.rekap.jurnal + '/' + s.rekap.hariKerja + '</td>' +
+          '<td class="kecil">' + (s.rekap.menunggu ? '<span class="tag kuning">' + s.rekap.menunggu + '</span> ' : '') + (s.rekap.revisi ? '<span class="tag merah">' + s.rekap.revisi + '</span> ' : '') + (s.rekap.kosong ? '<span class="tag abu">' + s.rekap.kosong + ' kosong</span>' : '<span class="tag hijau">Lengkap</span>') + '</td>' +
+          '<td class="kanan nowrap"><button class="btn xs putih" data-siswa="' + esc(s.nis) + '">Ubah</button> <button class="btn xs putih" data-pin="siswa:' + esc(s.nis) + '">PIN</button></td></tr>';
+      }).join('') : '<tr><td colspan="7" class="kosong" style="border:0">Tidak ada peserta.</td></tr>');
+    }
+    $('#qSiswa').oninput = siswa;
+
+    function dudi() {
+      $('#tDudi').innerHTML = '<tr><th>Kode</th><th>Nama</th><th class="kanan">Terisi</th><th></th></tr>' + D.dudi.map(function (d) {
+        return '<tr' + (d.aktif ? '' : ' style="opacity:.5"') + '><td class="mono tebal">' + esc(d.kode) + '</td><td>' + esc(d.nama) + '<br><small class="dim">' + esc(d.bidang) + ' · ' + esc(d.kota) + '</small></td>' +
+          '<td class="kanan mono">' + d.terisi + '/' + d.kuota + '</td><td class="kanan"><button class="btn xs putih" data-dudi="' + esc(d.kode) + '">Ubah</button></td></tr>';
+      }).join('');
+      $('#tBimb').innerHTML = '<tr><th>Kode</th><th>Nama</th><th class="kanan">Siswa</th><th></th></tr>' + D.pembimbing.map(function (b) {
+        return '<tr' + (b.aktif ? '' : ' style="opacity:.5"') + '><td class="mono tebal">' + esc(b.kode) + '</td><td>' + esc(b.nama) + '<br><small class="dim">' + esc(b.jenis) + (b.dudi ? ' · ' + esc(b.dudi) : '') + '</small></td>' +
+          '<td class="kanan mono">' + b.siswa + '</td><td class="kanan nowrap"><button class="btn xs putih" data-bimb="' + esc(b.kode) + '">Ubah</button> <button class="btn xs putih" data-pin="bimb:' + esc(b.kode) + '">PIN</button></td></tr>';
+      }).join('');
+    }
+
+    function nilai() {
+      var q = ($('#qNilai').value || '').toLowerCase();
+      var L = D.siswa.filter(function (s) { return !q || (s.nama + ' ' + s.kelas + ' ' + s.nis).toLowerCase().indexOf(q) >= 0; });
+      $('#tNilai').innerHTML = '<tr><th>Peserta</th><th>DUDI</th><th class="kanan">Hadir</th>' + D.aspek.map(function (a) { return '<th class="kanan">' + esc(a.nama.slice(0, 9)) + '</th>'; }).join('') +
+        '<th class="kanan">Akhir</th><th></th></tr>' + L.map(function (s) {
+        return '<tr><td><b>' + esc(s.nama) + '</b><br><small class="dim mono">' + esc(s.kelas) + '</small></td><td class="kecil">' + esc(s.dudiNama) + '</td>' +
+          '<td class="kanan mono">' + s.rekap.persen + '%</td>' +
+          D.aspek.map(function (a) { return '<td class="kanan mono">' + (s.nilai ? s.nilai[a.kunci] : '-') + '</td>'; }).join('') +
+          '<td class="kanan">' + (s.akhir && s.akhir.rata ? '<b class="anton" style="font-size:18px">' + s.akhir.rata + '</b> <span class="tag ' + (s.akhir.rata >= D.kkm ? 'hijau' : 'merah') + '">' + esc(s.akhir.predikat) + '</span>' : '<span class="tag abu">Belum</span>') + '</td>' +
+          '<td class="kanan">' + (s.akhir && s.akhir.rata ? '<button class="btn xs" data-sert="' + esc(s.nis) + '">Rekap</button>' : '') + '</td></tr>';
+      }).join('');
+    }
+    $('#qNilai').oninput = nilai;
+
+    document.addEventListener('click', function (e) {
+      var s = e.target.closest('[data-siswa]'); if (s) return formSiswa(D.siswa.filter(function (x) { return x.nis === s.dataset.siswa; })[0]);
+      var d = e.target.closest('[data-dudi]'); if (d) return formDudi(D.dudi.filter(function (x) { return x.kode === d.dataset.dudi; })[0]);
+      var b = e.target.closest('[data-bimb]'); if (b) return formBimb(D.pembimbing.filter(function (x) { return x.kode === b.dataset.bimb; })[0]);
+      var k = e.target.closest('[data-sert]'); if (k) return sertifikat(k.dataset.sert);
+      var p = e.target.closest('[data-pin]');
+      if (p && confirm('Buat PIN baru untuk akun ini? PIN lama langsung tidak berlaku.')) {
+        var bagi = p.dataset.pin.split(':');
+        return rpc('resetPin', TOKEN, bagi[0] === 'siswa' ? 'siswa' : 'pembimbing', bagi[1]).then(function (r) {
+          alert('PIN baru ' + r.nama + ' (' + r.kode + '): ' + r.pin + '\n\nBerikan langsung ke yang bersangkutan.');
+        }).catch(gagal);
+      }
+    });
+    $('#btnSiswaBaru').onclick = function () { formSiswa(null); };
+    $('#btnDudiBaru').onclick = function () { formDudi(null); };
+    $('#btnBimbBaru').onclick = function () { formBimb(null); };
+
+    function formSiswa(s) {
+      var bs = D.pembimbing.filter(function (b) { return b.jenis === 'Sekolah' && b.aktif; });
+      var bi = D.pembimbing.filter(function (b) { return b.jenis === 'Industri' && b.aktif; });
+      $('#dfJudul').textContent = s ? 'Ubah peserta: ' + s.nama : 'Tambah peserta PKL';
+      $('#dfBody').innerHTML = '<form id="fS"><div class="grid2">' +
+        '<label class="field"><span>NIS</span><input class="input" name="nis" required maxlength="20" value="' + esc(s ? s.nis : '') + '"' + (s ? ' readonly' : '') + '></label>' +
+        '<label class="field"><span>Kelas</span><input class="input" name="kelas" required maxlength="20" placeholder="XII-TKJ-1" value="' + esc(s ? s.kelas : '') + '" style="text-transform:uppercase"></label></div>' +
+        '<label class="field"><span>Nama lengkap</span><input class="input" name="nama" required maxlength="60" value="' + esc(s ? s.nama : '') + '"></label>' +
+        '<div class="grid2"><label class="field"><span>Tempat PKL (DUDI)</span><select class="input" name="dudi"><option value="">- belum ditempatkan -</option>' +
+        D.dudi.map(function (d) { return '<option value="' + esc(d.kode) + '"' + (s && s.dudi === d.kode ? ' selected' : '') + '>' + esc(d.nama) + ' (' + d.terisi + '/' + d.kuota + ')</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>WhatsApp</span><input class="input" name="wa" inputmode="tel" placeholder="08xx" value="' + esc(s ? s.wa : '') + '"></label></div>' +
+        '<div class="grid2"><label class="field"><span>Pembimbing sekolah</span><select class="input" name="bs"><option value="">- pilih -</option>' +
+        bs.map(function (b) { return '<option value="' + esc(b.kode) + '"' + (s && s.bs === b.nama ? ' selected' : '') + '>' + esc(b.nama) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>Pembimbing industri</span><select class="input" name="bi"><option value="">- pilih -</option>' +
+        bi.map(function (b) { return '<option value="' + esc(b.kode) + '" data-dudi="' + esc(b.dudi) + '"' + (s && s.bi === b.nama ? ' selected' : '') + '>' + esc(b.nama) + ' (' + esc(b.dudi) + ')</option>'; }).join('') + '</select></label></div>' +
+        '<label class="field"><span>Status</span><select class="input" name="status">' + ['Aktif', 'Selesai', 'Batal'].map(function (x) { return '<option' + (s && s.status === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<button class="btn">Simpan peserta</button>' + (s ? '' : '<p class="kecil dim" style="margin:10px 0 0">PIN awal siswa akan ditampilkan setelah disimpan.</p>') + '</form>';
+      $('#fS').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target, d = {};
+        ['nis', 'nama', 'kelas', 'dudi', 'bs', 'bi', 'wa', 'status'].forEach(function (n) { d[n] = f[n].value; });
+        rpc('simpanSiswa', TOKEN, d).then(function (r) {
+          $('#dForm').close();
+          if (r.pin) alert('Peserta ' + r.nis + ' ditambahkan.\nPIN awal: ' + r.pin + '\n\nBerikan langsung ke siswa.'); else toast('Data peserta diperbarui.');
+          muat('siswa');
+        }).catch(gagal);
+      });
+      $('#dForm').showModal();
+    }
+
+    function formDudi(d) {
+      $('#dfJudul').textContent = d ? 'Ubah DUDI: ' + d.kode : 'Tambah tempat PKL';
+      $('#dfBody').innerHTML = '<form id="fD"><div class="grid2">' +
+        '<label class="field"><span>Kode</span><input class="input" name="kode" required maxlength="10" value="' + esc(d ? d.kode : '') + '"' + (d ? ' readonly' : '') + ' style="text-transform:uppercase"></label>' +
+        '<label class="field"><span>Kuota siswa</span><input class="input" name="kuota" type="number" min="1" max="500" required value="' + (d ? d.kuota : 4) + '"></label></div>' +
+        '<label class="field"><span>Nama perusahaan / instansi</span><input class="input" name="nama" required maxlength="80" value="' + esc(d ? d.nama : '') + '"></label>' +
+        '<div class="grid2"><label class="field"><span>Bidang</span><input class="input" name="bidang" maxlength="60" value="' + esc(d ? d.bidang : '') + '"></label>' +
+        '<label class="field"><span>Kota</span><input class="input" name="kota" maxlength="40" value="' + esc(d ? d.kota : '') + '"></label></div>' +
+        '<label class="field"><span>Alamat</span><input class="input" name="alamat" maxlength="150" value="' + esc(d ? d.alamat : '') + '"></label>' +
+        '<label class="field" style="display:flex;gap:9px;align-items:center"><input type="checkbox" name="aktif" style="width:18px;height:18px"' + (!d || d.aktif ? ' checked' : '') + '> <span style="margin:0">Aktif (bisa dipilih untuk penempatan)</span></label>' +
+        '<button class="btn">Simpan DUDI</button></form>';
+      $('#fD').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target;
+        rpc('simpanDudi', TOKEN, { kode: f.kode.value, nama: f.nama.value, bidang: f.bidang.value, alamat: f.alamat.value, kota: f.kota.value, kuota: f.kuota.value, aktif: f.aktif.checked })
+          .then(function () { $('#dForm').close(); toast('DUDI tersimpan.'); muat('dudi'); }).catch(gagal);
+      });
+      $('#dForm').showModal();
+    }
+
+    function formBimb(b) {
+      $('#dfJudul').textContent = b ? 'Ubah pembimbing: ' + b.kode : 'Tambah pembimbing';
+      $('#dfBody').innerHTML = '<form id="fB"><div class="grid2">' +
+        '<label class="field"><span>Kode</span><input class="input" name="kode" required maxlength="10" value="' + esc(b ? b.kode : '') + '"' + (b ? ' readonly' : '') + ' style="text-transform:uppercase"></label>' +
+        '<label class="field"><span>Jenis</span><select class="input" name="jenis"><option' + (b && b.jenis === 'Sekolah' ? ' selected' : '') + '>Sekolah</option><option' + (b && b.jenis === 'Industri' ? ' selected' : '') + '>Industri</option></select></label></div>' +
+        '<label class="field"><span>Nama lengkap</span><input class="input" name="nama" required maxlength="60" value="' + esc(b ? b.nama : '') + '"></label>' +
+        '<div class="grid2"><label class="field"><span>DUDI (khusus pembimbing industri)</span><select class="input" name="dudi"><option value="">-</option>' +
+        D.dudi.map(function (d) { return '<option value="' + esc(d.kode) + '"' + (b && b.dudi === d.kode ? ' selected' : '') + '>' + esc(d.nama) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>WhatsApp</span><input class="input" name="wa" inputmode="tel" placeholder="08xx" value="' + esc(b ? b.wa : '') + '"></label></div>' +
+        '<label class="field" style="display:flex;gap:9px;align-items:center"><input type="checkbox" name="aktif" style="width:18px;height:18px"' + (!b || b.aktif ? ' checked' : '') + '> <span style="margin:0">Akun aktif</span></label>' +
+        '<button class="btn">Simpan pembimbing</button>' + (b ? '' : '<p class="kecil dim" style="margin:10px 0 0">PIN awal ditampilkan setelah akun dibuat.</p>') + '</form>';
+      $('#fB').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target;
+        rpc('simpanPembimbing', TOKEN, { kode: f.kode.value, nama: f.nama.value, jenis: f.jenis.value, dudi: f.dudi.value, wa: f.wa.value, aktif: f.aktif.checked })
+          .then(function (r) { $('#dForm').close(); if (r.pin) alert('Akun ' + r.kode + ' dibuat.\nPIN awal: ' + r.pin); else toast('Data pembimbing diperbarui.'); muat('dudi'); }).catch(gagal);
+      });
+      $('#dForm').showModal();
+    }
+
+    function sertifikat(nis) {
+      rpc('sertifikat', TOKEN, nis).then(function (d) {
+        $('#sertBody').innerHTML = '<div class="sert">' +
+          '<div class="kop"><h2>' + esc(d.sekolah) + '</h2><div>' + esc(d.alamat) + '</div></div>' +
+          '<h3>Rekap Nilai Praktik Kerja Lapangan</h3><div class="no">Nomor: ' + esc(d.nomor) + '</div>' +
+          '<table class="isi"><tr><td style="width:150px">Nama peserta didik</td><td style="width:10px">:</td><td><b>' + esc(d.nama) + '</b></td></tr>' +
+          '<tr><td>NIS / Kelas</td><td>:</td><td>' + esc(d.nis) + ' / ' + esc(d.kelas) + '</td></tr>' +
+          '<tr><td>Tempat PKL</td><td>:</td><td>' + esc(d.dudi) + (d.bidang ? ' (' + esc(d.bidang) + ')' : '') + '</td></tr>' +
+          '<tr><td>Periode</td><td>:</td><td>' + esc(tglPanjang(d.mulai)) + ' s.d. ' + esc(tglPanjang(d.selesai)) + '</td></tr>' +
+          '<tr><td>Pembimbing</td><td>:</td><td>' + esc(d.pembimbing.sekolah) + ' (sekolah), ' + esc(d.pembimbing.industri) + ' (industri)</td></tr>' +
+          '<tr><td>Kehadiran</td><td>:</td><td>' + d.rekap.hadir + ' hari hadir dari ' + d.rekap.hariKerja + ' hari kerja (' + d.rekap.persen + '%), izin ' + d.rekap.izin + ', sakit ' + d.rekap.sakit + '</td></tr>' +
+          '<tr><td>Jurnal kegiatan</td><td>:</td><td>' + d.rekap.jurnal + ' jurnal, ' + d.rekap.verifikasi + ' terverifikasi pembimbing</td></tr></table>' +
+          '<table class="nil"><tr><th style="width:40px">No</th><th>Aspek penilaian</th><th style="width:80px">Nilai</th></tr>' +
+          d.aspek.map(function (a, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.nama) + '</td><td>' + a.nilai + '</td></tr>'; }).join('') +
+          '<tr><th colspan="2">Nilai akhir</th><th>' + d.akhir.rata + ' (' + esc(d.akhir.predikat) + ')</th></tr></table>' +
+          '<p>Berdasarkan hasil di atas, peserta didik dinyatakan <b>' + (d.lulus ? 'KOMPETEN' : 'BELUM KOMPETEN') + '</b> dalam pelaksanaan Praktik Kerja Lapangan (nilai minimal ' + d.kkm + ').</p>' +
+          (d.catatan ? '<p>Catatan pembimbing industri: <i>' + esc(d.catatan) + '</i></p>' : '') +
+          '<div class="ttd"><div>Ketua Pokja PKL<div class="nm">' + esc(d.pokja) + '</div></div>' +
+          '<div>' + esc(d.kota || '') + ', ' + esc(tglPanjang(d.hariIni)) + '<br>Kepala Sekolah<div class="nm">' + esc(d.kepala) + '</div></div></div>' +
+          '</div>';
+        $('#dSert').showModal();
+      }).catch(gagal);
+    }
+    $('#btnCetak').onclick = function () { print(); };
+
+    $('#btnCsv').onclick = function () {
+      rpc('eksporJurnal', TOKEN).then(function (csv) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+        a.download = 'jurnal-pkl-' + D.hariIni + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      }).catch(gagal);
+    };
+  </script>
+</body>
+</html>

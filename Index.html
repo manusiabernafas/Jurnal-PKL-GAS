@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    header.top { background: var(--hitam); color: var(--putih); position: sticky; top: 0; z-index: 20; }
+    header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+    .merek { display: flex; align-items: center; gap: 11px; color: var(--putih); text-decoration: none; min-width: 0; }
+    .merek .lg { width: 40px; height: 40px; background: var(--kuning); color: var(--hitam); display: grid; place-items: center; border-radius: 3px; flex-shrink: 0; }
+    .merek b { font-family: "Anton"; font-weight: 400; font-size: 19px; display: block; line-height: 1.2; letter-spacing: .02em; }
+    .merek small { font-size: 12px; color: var(--abu2); }
+    header.top .menu { display: flex; gap: 3px; margin-left: auto; }
+    header.top .menu a { color: #d6d6cf; text-decoration: none; font-weight: 700; padding: 8px 13px; border-radius: 3px; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+    header.top .menu a:hover { background: var(--hitam2); color: #fff; }
+
+    .hero { background: var(--hitam); color: var(--putih); padding: 48px 0 56px; position: relative; overflow: hidden; }
+    .hero .wrap { display: grid; grid-template-columns: 1.08fr .92fr; gap: 42px; align-items: center; position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(40px, 5.6vw, 78px); margin: 16px 0 16px; }
+    .hero h1 em { font-style: normal; color: var(--kuning); }
+    .hero p.lead { font-size: 17.5px; color: #c9c9c2; max-width: 500px; margin: 0 0 26px; }
+    .hero .meta { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero .angka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 30px; border: 2px solid var(--kuning); }
+    .hero .angka div { padding: 13px 15px; border-right: 2px solid var(--kuning); }
+    .hero .angka div:last-child { border-right: 0; }
+    .hero .angka b { display: block; font-family: "Anton"; font-size: 28px; line-height: 1; color: var(--kuning); }
+    .hero .angka span { font-size: 12px; color: var(--abu2); text-transform: uppercase; letter-spacing: .05em; }
+    .loginbox { background: var(--kuning); color: var(--hitam); border: 3px solid var(--kuning); border-radius: 4px; padding: 24px; }
+    .loginbox h2 { font-size: 26px; }
+    .loginbox p { font-size: 14px; margin: 6px 0 16px; color: #6b5200; font-weight: 600; }
+    .loginbox .input { border-color: var(--hitam); }
+
+    section.blk { padding: 56px 0 0; }
+    .shead { margin-bottom: 22px; }
+    .shead .kick { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; background: var(--kuning); padding: 4px 10px; border: 2px solid var(--hitam); border-radius: 3px; }
+    .shead h2 { font-size: clamp(28px, 3.6vw, 44px); margin-top: 12px; }
+    .shead p { color: var(--abu); margin: 8px 0 0; max-width: 620px; }
+    .dudi { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .dudi .d { background: var(--kartu); border: 2px solid var(--hitam); border-radius: 4px; padding: 16px; display: grid; gap: 8px; }
+    .dudi .d .hd { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .dudi .d h3 { font-size: 19px; line-height: 1.15; }
+    .dudi .d .bar { height: 10px; background: var(--putih); border: 1.5px solid var(--hitam); }
+    .dudi .d .bar i { display: block; height: 100%; background: var(--kuning); }
+    .dudi .d.penuh .bar i { background: var(--oranye); }
+    .langkah { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: l; }
+    .langkah > div { background: var(--kartu); border: 2px solid var(--hitam); border-radius: 4px; padding: 18px; position: relative; }
+    .langkah > div::before { counter-increment: l; content: "0" counter(l); font-family: "Anton"; font-size: 15px; background: var(--hitam); color: var(--kuning); padding: 2px 8px; border-radius: 2px; }
+    .langkah h3 { font-size: 19px; margin: 12px 0 6px; }
+    .langkah p { margin: 0; color: var(--abu); font-size: 14.5px; }
+    footer { margin-top: 64px; background: var(--hitam); color: var(--putih); padding: 36px 0 26px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: center; }
+    footer a { color: var(--kuning); font-weight: 700; text-decoration: none; margin-left: 16px; }
+
+    /* Panel siswa */
+    .ringkas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .jlist { display: grid; gap: 10px; }
+    .jitem { border: 2px solid var(--garis); border-radius: 4px; padding: 13px 15px; background: var(--kartu); display: grid; gap: 7px; }
+    .jitem.Diverifikasi { border-left: 7px solid var(--hijau); }
+    .jitem.Menunggu { border-left: 7px solid var(--kuning); }
+    .jitem.Revisi { border-left: 7px solid var(--merah); }
+    .jitem .hd { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .jitem .tg { font-family: "Anton"; font-size: 17px; }
+    .jitem .keg { font-size: 14.5px; }
+    .jitem .ket { background: var(--putih); border-left: 3px solid var(--abu2); padding: 7px 10px; font-size: 13.5px; }
+    .cepat { display: flex; gap: 7px; flex-wrap: wrap; }
+    .cepat button { border: 2px solid var(--garis); background: var(--kartu); border-radius: 3px; padding: 7px 12px; font-weight: 700; font-size: 13.5px; }
+    .cepat button.on { border-color: var(--hitam); background: var(--hitam); color: var(--kuning); }
+    @media (max-width: 1050px) { .hero .wrap { grid-template-columns: 1fr; } .langkah { grid-template-columns: 1fr 1fr; } .ringkas { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) {
+      header.top .menu { display: none; }
+      .hero { padding: 32px 0 38px; }
+      .hero .angka { grid-template-columns: 1fr 1fr; } .hero .angka div:nth-child(2) { border-right: 0; } .hero .angka div:nth-child(-n+2) { border-bottom: 2px solid var(--kuning); }
+      .langkah { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="vPublik">
+    <header class="top">
+      <div class="wrap">
+        <a class="merek" href="#atas"><span class="lg" id="ikMerek"></span><span style="min-width:0"><b id="namaSekolah">JurnalPKL</b><small id="subProgram">Jurnal PKL &amp; Prakerin</small></span></a>
+        <nav class="menu"><a href="#masuk">Masuk siswa</a><a href="#dudi">Tempat PKL</a><a href="#alur">Alur</a><a id="lnkBimb" href="#">Pembimbing</a></nav>
+      </div>
+    </header>
+    <div class="hazard"></div>
+
+    <section class="hero" id="atas">
+      <div class="wrap">
+        <div>
+          <span class="tag kuning" id="lbProgram">Program PKL</span>
+          <h1>Jurnal PKL <em>tanpa buku</em> yang hilang.</h1>
+          <p class="lead">Isi kegiatan harian dari HP, pembimbing industri memverifikasi, pokja PKL memantau kehadiran semua siswa dari satu dasbor.</p>
+          <div class="meta">
+            <span class="tag hitam" id="lbPeriode">Periode</span>
+            <span class="tag hitam" id="lbJam">Jam kerja</span>
+          </div>
+          <div class="angka">
+            <div><b id="aSiswa">-</b><span>peserta</span></div>
+            <div><b id="aDudi">-</b><span>DUDI</span></div>
+            <div><b id="aJurnal">-</b><span>jurnal masuk</span></div>
+            <div><b id="aVerif">-</b><span>% terverifikasi</span></div>
+          </div>
+        </div>
+        <div class="loginbox" id="masuk">
+          <h2>Masuk siswa</h2>
+          <p>Pakai NIS dan PIN dari pokja PKL.</p>
+          <form id="fLogin">
+            <label class="field"><span>NIS</span><input class="input" name="nis" required maxlength="20" autocomplete="username" placeholder="2601"></label>
+            <label class="field"><span>PIN 6 angka</span><input class="input" name="pin" required type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+            <button class="btn hitam blok" id="btnLogin">Masuk &amp; isi jurnal</button>
+          </form>
+          <p style="margin:14px 0 0;font-size:13px">Lupa PIN? Hubungi pokja PKL lewat <a id="lnkWa" target="_blank" href="#"><b>WhatsApp</b></a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" id="dudi">
+      <div class="wrap">
+        <div class="shead"><span class="kick">Penempatan</span><h2>Tempat PKL &amp; sisa kuota</h2><p>Daftar DUDI (dunia usaha/dunia industri) yang bekerja sama dengan sekolah pada periode ini.</p></div>
+        <div class="dudi" id="dudiList"></div>
+      </div>
+    </section>
+
+    <section class="blk" id="alur">
+      <div class="wrap">
+        <div class="shead"><span class="kick">Alur harian</span><h2>Empat langkah tiap hari kerja</h2></div>
+        <div class="langkah">
+          <div><h3>Isi jurnal</h3><p>Catat jam masuk, jam pulang, kegiatan, dan kendala hari itu dari HP.</p></div>
+          <div><h3>Pembimbing cek</h3><p>Pembimbing industri atau guru memverifikasi, atau meminta revisi dengan catatan.</p></div>
+          <div><h3>Rekap otomatis</h3><p>Kehadiran dan jumlah jurnal terhitung sendiri, termasuk hari yang belum diisi.</p></div>
+          <div><h3>Nilai &amp; sertifikat</h3><p>Pembimbing industri mengisi nilai akhir, sekolah mencetak rekap nilai PKL.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div><b class="anton" style="font-size:19px" id="fNama">JurnalPKL</b><div class="kecil" style="color:#a3a39c" id="fAlamat"></div></div>
+        <div><a href="#masuk">Masuk siswa</a><a id="lnkBimb2" href="#">Panel pembimbing</a><a id="lnkWa2" target="_blank" href="#">Hubungi pokja</a></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== Panel siswa ===== -->
+  <div id="vApp" hidden>
+    <div class="pnl-top">
+      <div class="wrap">
+        <div class="brand"><span class="lg" id="ikBrand"></span><div style="min-width:0"><b id="tbNama">-</b><small id="tbSub">Peserta PKL</small></div></div>
+        <nav class="tabs" id="tabs"><button data-t="isi" class="on">Isi jurnal</button><button data-t="riwayat">Riwayat <span class="bdg" id="bdgRevisi" hidden></span></button><button data-t="info">Info &amp; nilai</button></nav>
+        <button class="btn sm out" id="btnOut">Keluar</button>
+      </div>
+    </div>
+    <div class="hazard tipis"></div>
+    <main class="pnl-main"><div class="wrap">
+      <div data-v="isi">
+        <div class="pnl-h"><div><h1 id="sapa">Halo</h1><span class="sub" id="subHari"></span></div></div>
+        <div class="ringkas" id="ringkas"></div>
+        <div class="grid g12">
+          <div class="kartu">
+            <h2>Hari belum terisi</h2>
+            <p class="kecil dim" style="margin:4px 0 12px">Klik tanggal untuk mengisi jurnal hari itu.</p>
+            <div class="cepat" id="belum"></div>
+          </div>
+          <form class="kartu" id="fJurnal">
+            <div class="kp"><h2 id="jJudul">Jurnal hari ini</h2><span class="tag kuning" id="jStatus" hidden></span></div>
+            <div class="grid2">
+              <label class="field"><span>Tanggal</span><input class="input" type="date" name="tanggal" required></label>
+              <label class="field"><span>Kehadiran</span><select class="input" name="hadir"><option>Hadir</option><option>Izin</option><option>Sakit</option></select></label>
+            </div>
+            <div class="grid2" id="jamBox">
+              <label class="field"><span>Jam masuk</span><input class="input" type="time" name="masuk" value="08:00"></label>
+              <label class="field"><span>Jam pulang</span><input class="input" type="time" name="pulang" value="16:00"></label>
+            </div>
+            <label class="field"><span>Kegiatan hari ini</span><textarea class="input" name="kegiatan" maxlength="600" placeholder="Contoh: Membantu merakit panel distribusi 3 fasa dan merapikan kabel sesuai standar keselamatan."></textarea><small>Tulis yang kamu kerjakan dan pelajari. Minimal 10 karakter.</small></label>
+            <label class="field"><span>Kendala (opsional)</span><input class="input" name="kendala" maxlength="300" placeholder="Misal: alat terbatas, bergantian dengan siswa lain"></label>
+            <button class="btn blok" id="btnSimpan">Simpan jurnal</button>
+            <div id="pesan" style="margin-top:14px"></div>
+          </form>
+        </div>
+      </div>
+
+      <div data-v="riwayat" hidden>
+        <div class="pnl-h"><div><h1>Riwayat jurnal</h1><span class="sub">Jurnal berstatus Revisi wajib diperbaiki. Yang sudah diverifikasi tidak bisa diubah.</span></div>
+          <div class="pil" id="fStatus"><button data-s="" class="on">Semua</button><button data-s="Revisi">Revisi</button><button data-s="Menunggu">Menunggu</button><button data-s="Diverifikasi">Terverifikasi</button></div></div>
+        <div class="jlist" id="riwayat"></div>
+      </div>
+
+      <div data-v="info" hidden>
+        <div class="pnl-h"><div><h1>Info PKL &amp; nilai</h1><span class="sub" id="subInfo"></span></div></div>
+        <div class="grid g2">
+          <div class="kartu" id="infoDudi"></div>
+          <div style="display:grid;gap:16px">
+            <div class="kartu" id="infoNilai"></div>
+            <form class="kartu" id="fPin">
+              <h2 style="margin-bottom:12px">Ganti PIN</h2>
+              <label class="field"><span>PIN lama</span><input class="input" name="lama" type="password" inputmode="numeric" maxlength="6" required></label>
+              <label class="field"><span>PIN baru (6 angka)</span><input class="input" name="baru" type="password" inputmode="numeric" maxlength="6" required></label>
+              <button class="btn putih">Simpan PIN baru</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div></main>
+  </div>
+  <div id="toast"></div>
+
+  <?!= include('Js'); ?>
+  <script>
+    var URL_APP = "<?= urlApp ?>", TOKEN = '', P = null, D = null, FS = '';
+    try { TOKEN = sessionStorage.getItem('pkl_siswa') || ''; } catch (e) {}
+    $('#ikMerek').innerHTML = IK('helm'); $('#ikBrand').innerHTML = IK('helm');
+    $('#lnkBimb').href = $('#lnkBimb2').href = URL_APP + '?page=pembimbing';
+
+    rpc('getProgram').then(function (d) {
+      P = d;
+      document.title = 'Jurnal PKL · ' + d.sekolah;
+      $('#namaSekolah').textContent = d.sekolah; $('#fNama').textContent = d.sekolah; $('#fAlamat').textContent = d.alamat;
+      $('#subProgram').textContent = d.program;
+      $('#lbProgram').textContent = d.program;
+      $('#lbPeriode').textContent = tglPendek(d.mulai) + ' - ' + tglPendek(d.selesai);
+      $('#lbJam').textContent = 'Jam kerja ' + d.jam;
+      $('#aSiswa').textContent = d.angka.siswa; $('#aDudi').textContent = d.angka.dudi; $('#aJurnal').textContent = d.angka.jurnal; $('#aVerif').textContent = d.angka.persenVerif;
+      $('#lnkWa').href = $('#lnkWa2').href = waLink(d.wa, 'Halo pokja PKL ' + d.sekolah + ', saya ingin bertanya tentang jurnal PKL.');
+      $('#dudiList').innerHTML = d.dudi.map(function (x) {
+        var persen = x.kuota ? Math.round(x.terisi / x.kuota * 100) : 0, penuh = x.terisi >= x.kuota;
+        return '<div class="d' + (penuh ? ' penuh' : '') + '"><div class="hd"><h3>' + esc(x.nama) + '</h3><span class="tag ' + (penuh ? 'oranye' : 'hijau') + '">' + (penuh ? 'Penuh' : (x.kuota - x.terisi) + ' slot') + '</span></div>' +
+          '<div class="kecil dim">' + IK('pabrik', 'sm') + ' ' + esc(x.bidang) + ' · ' + esc(x.kota) + '</div>' +
+          '<div class="bar"><i style="width:' + Math.min(100, persen) + '%"></i></div>' +
+          '<div class="kecil mono">' + x.terisi + ' / ' + x.kuota + ' siswa · kode ' + esc(x.kode) + '</div></div>';
+      }).join('');
+      if (TOKEN) muat();
+    }).catch(function (e) { toast(e.message, true); });
+
+    function simpanToken(t) { TOKEN = t; try { if (t) sessionStorage.setItem('pkl_siswa', t); else sessionStorage.removeItem('pkl_siswa'); } catch (e) {} }
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { simpanToken(''); $('#vApp').hidden = true; $('#vPublik').hidden = false; } }
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnLogin'); b.disabled = true;
+      rpc('masukSiswa', f.nis.value, f.pin.value).then(function (t) { simpanToken(t); f.pin.value = ''; muat(); })
+        .catch(function (x) { toast(x.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnOut').onclick = function () { simpanToken(''); location.reload(); };
+    function pindah(t) { $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); $$('[data-v]').forEach(function (v) { v.hidden = v.dataset.v !== t; }); window.scrollTo(0, 0); }
+    $('#tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) pindah(b.dataset.t); };
+
+    function muat(tab) {
+      return rpc('getPanelSiswa', TOKEN).then(function (d) {
+        D = d; $('#vPublik').hidden = true; $('#vApp').hidden = false;
+        document.title = d.siswa.nama + ' · Jurnal PKL';
+        $('#tbNama').textContent = d.sekolah; $('#tbSub').textContent = d.siswa.nama + ' · ' + d.siswa.kelas;
+        $('#sapa').textContent = 'Halo, ' + d.siswa.nama.split(' ')[0] + '.';
+        $('#subHari').textContent = namaHari(d.hariIni) + ', ' + tglPanjang(d.hariIni) + ' · ' + (d.dudi ? d.dudi.nama : 'belum ada penempatan');
+        var rev = d.jurnal.filter(function (j) { return j.status === 'Revisi'; }).length;
+        $('#bdgRevisi').hidden = !rev; $('#bdgRevisi').textContent = rev;
+        ringkas(); belum(); riwayat(); info();
+        if (!$('#fJurnal').tanggal.value) isiForm(d.hariIni);
+        if (tab) pindah(tab);
+      }).catch(gagal);
+    }
+
+    function ringkas() {
+      var r = D.rekap;
+      $('#ringkas').innerHTML = '<div class="stat kuning"><div class="l">' + IK('cek2', 'sm') + 'Kehadiran</div><div class="v">' + r.persen + '%</div><div class="s">' + r.hadir + ' hadir dari ' + r.hariKerja + ' hari kerja</div></div>' +
+        '<div class="stat"><div class="l">' + IK('buku', 'sm') + 'Jurnal terisi</div><div class="v">' + r.jurnal + '</div><div class="s">' + r.kosong + ' hari belum diisi</div></div>' +
+        '<div class="stat hitam"><div class="l">' + IK('cek', 'sm') + 'Terverifikasi</div><div class="v">' + r.verifikasi + '</div><div class="s">' + r.menunggu + ' menunggu pembimbing</div></div>' +
+        '<div class="stat' + (r.revisi ? ' oranye' : '') + '"><div class="l">' + IK('peringatan', 'sm') + 'Perlu revisi</div><div class="v">' + r.revisi + '</div><div class="s">' + (r.izin + r.sakit) + ' izin/sakit tercatat</div></div>';
+    }
+
+    function belum() {
+      $('#belum').innerHTML = D.belumDiisi.length ? D.belumDiisi.map(function (t) {
+        return '<button type="button" data-tgl="' + esc(t) + '">' + esc(namaHari(t).slice(0, 3)) + ', ' + esc(tglPendek(t)) + '</button>';
+      }).join('') : '<p class="dim" style="margin:0">Semua hari kerja sudah terisi. Mantap!</p>';
+    }
+    $('#belum').addEventListener('click', function (e) { var b = e.target.closest('[data-tgl]'); if (b) isiForm(b.dataset.tgl); });
+
+    function isiForm(tgl) {
+      var f = $('#fJurnal'), j = D.jurnal.filter(function (x) { return x.tanggal === tgl; })[0];
+      f.tanggal.value = tgl;
+      f.hadir.value = j ? (j.hadir === 'Alfa' ? 'Izin' : j.hadir) : 'Hadir';
+      f.masuk.value = j && j.masuk ? j.masuk : '08:00';
+      f.pulang.value = j && j.pulang ? j.pulang : '16:00';
+      f.kegiatan.value = j && j.hadir === 'Hadir' ? j.kegiatan : '';
+      f.kendala.value = j ? j.kendala : '';
+      $('#jJudul').textContent = tgl === D.hariIni ? 'Jurnal hari ini' : 'Jurnal ' + tglPendek(tgl);
+      var st = $('#jStatus');
+      st.hidden = !j; if (j) { st.textContent = j.status; st.className = 'tag ' + (j.status === 'Diverifikasi' ? 'hijau' : j.status === 'Revisi' ? 'merah' : 'kuning'); }
+      $('#btnSimpan').disabled = !!(j && j.status === 'Diverifikasi');
+      $('#pesan').innerHTML = j && j.status === 'Revisi' && j.catatan ? '<div class="alert err">' + IK('peringatan') + '<span><b>Minta revisi:</b> ' + esc(j.catatan) + '</span></div>'
+        : j && j.status === 'Diverifikasi' ? '<div class="alert ok">' + IK('cek') + '<span>Sudah diverifikasi ' + esc(j.verifikator) + '. Tidak bisa diubah lagi.</span></div>' : '';
+      cekHadir();
+      $('#fJurnal').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function cekHadir() { var h = $('#fJurnal').hadir.value; $('#jamBox').hidden = h !== 'Hadir'; }
+    $('#fJurnal').hadir.onchange = cekHadir;
+    $('#fJurnal').tanggal.onchange = function () { isiForm(this.value); };
+
+    $('#fJurnal').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnSimpan'), d = {};
+      ['tanggal', 'hadir', 'masuk', 'pulang', 'kegiatan', 'kendala'].forEach(function (n) { d[n] = f[n].value; });
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>Menyimpan...';
+      rpc('simpanJurnal', TOKEN, d).then(function (r) {
+        toast(r.baru ? 'Jurnal ' + tglPendek(r.tanggal) + ' tersimpan.' : 'Jurnal ' + tglPendek(r.tanggal) + ' diperbarui.');
+        muat().then(function () { isiForm(D.hariIni); });
+      }).catch(gagal).then(function () { b.innerHTML = 'Simpan jurnal'; b.disabled = false; });
+    });
+
+    function riwayat() {
+      var L = D.jurnal.filter(function (j) { return !FS || j.status === FS; });
+      $('#riwayat').innerHTML = L.length ? L.map(function (j) {
+        return '<div class="jitem ' + esc(j.status) + '"><div class="hd"><span class="tg">' + esc(namaHari(j.tanggal).slice(0, 3)) + ', ' + esc(tglPendek(j.tanggal)) + '</span>' +
+          '<span style="display:flex;gap:6px;align-items:center">' + tagHadir(j.hadir) + tagStatus(j.status) + (j.bisaUbah ? '<button class="btn xs putih" data-ubah="' + esc(j.tanggal) + '">Ubah</button>' : '') + '</span></div>' +
+          (j.masuk ? '<div class="kecil mono dim">' + esc(j.masuk) + ' - ' + esc(j.pulang) + '</div>' : '') +
+          '<div class="keg">' + esc(j.kegiatan) + '</div>' +
+          (j.kendala ? '<div class="kecil dim">Kendala: ' + esc(j.kendala) + '</div>' : '') +
+          (j.catatan ? '<div class="ket"><b>Catatan ' + esc(j.verifikator) + ':</b> ' + esc(j.catatan) + '</div>' : '') + '</div>';
+      }).join('') : '<div class="kosong">Belum ada jurnal dengan status ini.</div>';
+    }
+    $('#fStatus').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; FS = b.dataset.s; $$('#fStatus button').forEach(function (x) { x.classList.toggle('on', x === b); }); riwayat(); });
+    $('#riwayat').addEventListener('click', function (e) { var b = e.target.closest('[data-ubah]'); if (b) { pindah('isi'); isiForm(b.dataset.ubah); } });
+
+    function info() {
+      var d = D.dudi;
+      $('#subInfo').textContent = D.program + ' · ' + tglPendek(D.mulai) + ' - ' + tglPendek(D.selesai);
+      $('#infoDudi').innerHTML = '<h2 style="margin-bottom:12px">Tempat PKL</h2>' + (d ?
+        '<div style="display:grid;gap:9px"><div><span class="tag hitam">' + esc(d.kode) + '</span></div><h3 class="anton" style="font-size:23px">' + esc(d.nama) + '</h3>' +
+        '<div class="dim">' + esc(d.bidang) + '</div><div class="kecil">' + IK('pin', 'sm') + ' ' + esc(d.alamat) + ', ' + esc(d.kota) + '</div>' +
+        '<div class="lst" style="margin-top:6px"><div><span class="dim">Pembimbing sekolah</span><b>' + esc(D.pembimbing.sekolah) + '</b></div>' +
+        '<div><span class="dim">Pembimbing industri</span><b>' + esc(D.pembimbing.industri) + '</b></div>' +
+        '<div><span class="dim">Jam kerja</span><b>' + esc(D.jam) + '</b></div></div></div>'
+        : '<div class="kosong">Belum ada penempatan DUDI. Hubungi pokja PKL.</div>');
+      var n = D.nilai;
+      $('#infoNilai').innerHTML = '<h2 style="margin-bottom:12px">Nilai dari DUDI</h2>' + (n ?
+        '<div class="lst">' + n.aspek.map(function (a) { return '<div><span>' + esc(a.nama) + '</span><b class="mono">' + a.nilai + '</b></div>'; }).join('') +
+        '<div><span class="tebal">Nilai akhir</span><span style="display:flex;gap:8px;align-items:center"><b class="anton" style="font-size:26px">' + n.akhir.rata + '</b><span class="tag ' + (n.akhir.rata >= n.kkm ? 'hijau' : 'merah') + '">Predikat ' + esc(n.akhir.predikat) + '</span></span></div></div>' +
+        (n.catatan ? '<div class="ket" style="margin-top:10px;background:var(--putih);border-left:3px solid var(--kuning);padding:8px 11px">' + esc(n.catatan) + '</div>' : '')
+        : '<div class="kosong">Nilai belum diisi pembimbing industri.</div>');
+    }
+
+    $('#fPin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target;
+      rpc('gantiPin', TOKEN, f.lama.value, f.baru.value).then(function (t) { simpanToken(t); f.reset(); toast('PIN berhasil diganti.'); }).catch(gagal);
+    });
+  </script>
+</body>
+</html>
